@@ -5,85 +5,130 @@ export default async function handler(req, res) {
   const { url } = req.query
   if (!url) return res.status(400).json({ error: 'URL obrigatória' })
 
-  const match = url.match(/\/models\/(\d+)/)
-  if (!match) return res.status(400).json({ error: 'URL do MakerWorld inválida. Use: makerworld.com/models/...' })
+  const modelMatch   = url.match(/\/models\/(\d+)/)
+  const profileMatch = url.match(/profileId[-=](\d+)/)
 
-  const modelId = match[1]
-  const headers = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-    'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8',
+  if (!modelMatch) return res.status(400).json({ error: 'URL do MakerWorld inválida' })
+
+  const modelId   = modelMatch[1]
+  const profileId = profileMatch?.[1]
+
+  const browserHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8',
+    'Referer': 'https://makerworld.com/',
+    'Origin': 'https://makerworld.com',
   }
+  const jsonHeaders = { ...browserHeaders, 'Accept': 'application/json, text/plain, */*' }
 
-  // Tenta a API oficial do MakerWorld primeiro
-  try {
-    const apiRes = await fetch(
-      `https://makerworld.com/api/v1/model-item/detail?id=${modelId}`,
-      { headers: { ...headers, Accept: 'application/json' } }
+  // 1. API de perfil específico (quando a URL tem #profileId-XXXX)
+  if (profileId) {
+    const r = await tryFetch(
+      `https://makerworld.com/api/v1/print-profile/detail?id=${profileId}`,
+      jsonHeaders
     )
-    if (apiRes.ok) {
-      const data = await apiRes.json()
-      const result = extractFromApi(data)
+    if (r) {
+      const result = extractProfile(r)
       if (result) return res.status(200).json(result)
     }
-  } catch (_) {}
-
-  // Fallback: parse do HTML (Next.js __NEXT_DATA__)
-  try {
-    const pageRes = await fetch(`https://makerworld.com/en/models/${modelId}`, { headers })
-    if (!pageRes.ok) return res.status(502).json({ error: 'MakerWorld não respondeu' })
-
-    const html = await pageRes.text()
-    const result = extractFromHtml(html)
-    if (result) return res.status(200).json(result)
-
-    return res.status(404).json({ error: 'Peso e tempo não encontrados na página' })
-  } catch (e) {
-    return res.status(500).json({ error: 'Erro ao buscar a página' })
   }
-}
 
-// --- parsers ---
-
-function extractFromApi(data) {
-  // Navega pelos prováveis campos da API do MakerWorld
-  const profiles = data.printProfiles ?? data.profiles ?? data.items ?? []
-  const profile = Array.isArray(profiles) ? profiles[0] : null
-  if (!profile) return null
-
-  const rawTime = profile.estimatedTime ?? profile.printTime ?? profile.time
-  const weight  = profile.weight ?? profile.filamentWeight ?? profile.totalWeight
-
-  if (!rawTime || !weight) return null
-
-  return {
-    printTime: toHours(rawTime),
-    weight:    Number(weight),
-    title:     data.title ?? data.name ?? null,
+  // 2. API de detalhe do modelo
+  const modelApis = [
+    `https://makerworld.com/api/v1/model-item/detail?id=${modelId}`,
+    `https://makerworld.com/api/v2/model/detail?id=${modelId}`,
+  ]
+  for (const endpoint of modelApis) {
+    const r = await tryFetch(endpoint, jsonHeaders)
+    if (r) {
+      const result = extractModel(r)
+      if (result) return res.status(200).json(result)
+    }
   }
-}
 
-function extractFromHtml(html) {
-  // Next.js embeds todos os dados da página em __NEXT_DATA__
-  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)
-  if (m) {
+  // 3. HTML da página — tenta /en/ e /pt/
+  const pageUrls = [
+    `https://makerworld.com/en/models/${modelId}`,
+    `https://makerworld.com/pt/models/${modelId}`,
+  ]
+  for (const pageUrl of pageUrls) {
     try {
-      const json = JSON.parse(m[1])
-      const found = deepSearch(json, 0)
-      if (found) return found
+      const resp = await fetch(pageUrl, {
+        headers: { ...browserHeaders, Accept: 'text/html,application/xhtml+xml,*/*' },
+        redirect: 'follow',
+      })
+      const html = await resp.text()
+      const result = extractFromHtml(html)
+      if (result) return res.status(200).json(result)
     } catch (_) {}
   }
 
-  // Regex direta como último recurso
-  const wMatch = html.match(/"weight"\s*:\s*(\d+(?:\.\d+)?)/)
-  const tMatch = html.match(/"estimatedTime"\s*:\s*(\d+(?:\.\d+)?)/)
-    ?? html.match(/"printTime"\s*:\s*(\d+(?:\.\d+)?)/)
+  return res.status(404).json({
+    error: 'Não foi possível extrair os dados. Tente um link com #profileId na URL.',
+  })
+}
 
-  if (wMatch && tMatch) {
-    return {
-      weight:    Number(wMatch[1]),
-      printTime: toHours(Number(tMatch[1])),
+// ─── helpers ──────────────────────────────────────────────────────────────────
+
+async function tryFetch(url, headers) {
+  try {
+    const r = await fetch(url, { headers })
+    const text = await r.text()
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+function extractProfile(data) {
+  // Resposta de /api/v1/print-profile/detail
+  const time   = data.estimatedTime ?? data.printTime ?? data.time
+  const weight = data.weight ?? data.filamentWeight ?? data.totalWeight
+  if (!time || !weight) return null
+  return { printTime: toHours(Number(time)), weight: Number(weight), title: data.name ?? null }
+}
+
+function extractModel(data) {
+  // Procura dentro de printProfiles / profiles / items
+  const lists = [
+    data.printProfiles, data.profiles, data.items,
+    data.data?.printProfiles, data.data?.profiles,
+  ].filter(Boolean)
+
+  for (const list of lists) {
+    if (!Array.isArray(list) || list.length === 0) continue
+    const profile = list[0]
+    const time   = profile.estimatedTime ?? profile.printTime ?? profile.time
+    const weight = profile.weight ?? profile.filamentWeight ?? profile.totalWeight
+    if (time && weight) {
+      return {
+        printTime: toHours(Number(time)),
+        weight:    Number(weight),
+        title:     data.title ?? data.name ?? null,
+      }
     }
+  }
+
+  // Busca profunda como fallback
+  return deepSearch(data, 0)
+}
+
+function extractFromHtml(html) {
+  // Next.js __NEXT_DATA__
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)
+  if (m) {
+    try {
+      const result = deepSearch(JSON.parse(m[1]), 0)
+      if (result) return result
+    } catch (_) {}
+  }
+
+  // Regex direta no HTML
+  const w = html.match(/"weight"\s*:\s*(\d+(?:\.\d+)?)/)
+  const t = html.match(/"estimatedTime"\s*:\s*(\d+(?:\.\d+)?)/)
+    ?? html.match(/"printTime"\s*:\s*(\d+(?:\.\d+)?)/)
+  if (w && t) {
+    return { weight: Number(w[1]), printTime: toHours(Number(t[1])) }
   }
 
   return null
@@ -91,7 +136,6 @@ function extractFromHtml(html) {
 
 function deepSearch(obj, depth) {
   if (depth > 12 || !obj || typeof obj !== 'object') return null
-
   if (Array.isArray(obj)) {
     for (const item of obj) {
       const r = deepSearch(item, depth + 1)
@@ -100,26 +144,19 @@ function deepSearch(obj, depth) {
     return null
   }
 
-  const rawTime = obj.estimatedTime ?? obj.printTime ?? obj.time
-  const weight  = obj.weight ?? obj.filamentWeight ?? obj.totalWeight
-
-  if (rawTime != null && weight != null && Number(weight) > 0) {
-    return {
-      printTime: toHours(Number(rawTime)),
-      weight:    Number(weight),
-      title:     obj.title ?? obj.name ?? null,
-    }
+  const time   = obj.estimatedTime ?? obj.printTime ?? obj.time
+  const weight = obj.weight ?? obj.filamentWeight ?? obj.totalWeight
+  if (time != null && weight != null && Number(weight) > 0) {
+    return { printTime: toHours(Number(time)), weight: Number(weight), title: obj.title ?? obj.name ?? null }
   }
 
   for (const key of Object.keys(obj)) {
     const r = deepSearch(obj[key], depth + 1)
     if (r) return r
   }
-
   return null
 }
 
-// Normaliza para horas: se > 300, assume que está em segundos
-function toHours(value) {
-  return value > 300 ? Math.round((value / 3600) * 10) / 10 : Number(value)
+function toHours(v) {
+  return v > 300 ? Math.round((v / 3600) * 10) / 10 : v
 }
