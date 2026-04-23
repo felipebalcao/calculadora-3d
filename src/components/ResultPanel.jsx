@@ -48,7 +48,7 @@ export function ResultPanel({ results, enabled = {} }) {
       </div>
 
       <div className="border-t border-zinc-800 pt-3">
-        <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} />
+        <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} margin={results.profitMargin} />
       </div>
     </div>
   )

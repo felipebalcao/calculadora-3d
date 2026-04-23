@@ -32,7 +32,7 @@ export function useCalculator() {
     const base = calculate(safe, enabled, kitMode)
     const marketplace = calculateMarketplace(base.kitTotal, safe.profitMargin)
     const kitQty = kitMode ? Math.max(1, Math.round(safe.kitQty) || 1) : 1
-    return { ...base, marketplace, kitMode, kitQty }
+    return { ...base, marketplace, kitMode, kitQty, profitMargin: safe.profitMargin }
   }, [values, enabled, kitMode])
 
   return { values, handleChange, enabled, toggleEnabled, kitMode, toggleKitMode, reset, results }
