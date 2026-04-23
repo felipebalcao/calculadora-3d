@@ -46,7 +46,7 @@ export default async function handler(req, res) {
     }
   }
 
-  // 3. HTML da página — tenta /en/ e /pt/
+  // 3. HTML direto da página
   const pageUrls = [
     `https://makerworld.com/en/models/${modelId}`,
     `https://makerworld.com/pt/models/${modelId}`,
@@ -63,8 +63,23 @@ export default async function handler(req, res) {
     } catch (_) {}
   }
 
+  // 4. Proxy (allorigins.win / corsproxy.io) — contorna bloqueio de IP do Vercel
+  const proxies = [
+    (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+    (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+  ]
+  for (const mkProxy of proxies) {
+    const target = `https://makerworld.com/en/models/${modelId}`
+    try {
+      const resp = await fetch(mkProxy(target))
+      const html = await resp.text()
+      const result = extractFromHtml(html)
+      if (result) return res.status(200).json(result)
+    } catch (_) {}
+  }
+
   return res.status(404).json({
-    error: 'Não foi possível extrair os dados. Tente um link com #profileId na URL.',
+    error: 'MakerWorld bloqueou a requisição. Por enquanto, preencha o peso e o tempo manualmente.',
   })
 }
 
