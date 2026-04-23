@@ -2,11 +2,13 @@ import { ResultCard } from './ResultCard'
 import { MarketplacePanel } from './MarketplacePanel'
 
 export function ResultPanel({ results, enabled = {} }) {
+  const { kitMode, kitQty } = results
+
   return (
     <div className="space-y-6">
       <div>
         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
-          Detalhamento
+          Detalhamento {kitMode && <span className="text-violet-400">(por unidade)</span>}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
           <ResultCard label="Filamento"   value={results.filament}    icon="🧵" disabled={!enabled.filament} />
@@ -22,12 +24,30 @@ export function ResultPanel({ results, enabled = {} }) {
         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
           Resumo Final
         </p>
-        <ResultCard label="Custo Total de Produção" value={results.total}     variant="total"  icon="🔢" />
-        <ResultCard label="Preço de Venda Sugerido" value={results.salePrice} variant="sale"   icon="💰" />
-        <ResultCard label="Lucro Estimado"          value={results.profit}    variant="profit" icon="📈" />
+        <ResultCard label="Custo Unitário de Produção" value={results.unitTotal} variant="total"  icon="🔢" />
+        {kitMode && (
+          <ResultCard
+            label={`Custo do Kit (${kitQty}× unidades)`}
+            value={results.kitTotal}
+            variant="kit"
+            icon="🎁"
+          />
+        )}
+        <ResultCard
+          label={kitMode ? 'Preço de Venda do Kit' : 'Preço de Venda Sugerido'}
+          value={results.salePrice}
+          variant="sale"
+          icon="💰"
+        />
+        <ResultCard
+          label={kitMode ? 'Lucro por Kit' : 'Lucro Estimado'}
+          value={results.profit}
+          variant="profit"
+          icon="📈"
+        />
       </div>
 
-      <MarketplacePanel marketplace={results.marketplace} />
+      <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} />
     </div>
   )
 }

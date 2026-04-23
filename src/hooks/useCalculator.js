@@ -4,6 +4,7 @@ import { defaultValues, defaultEnabled, calculate, calculateMarketplace } from '
 export function useCalculator() {
   const [values, setValues]   = useState(defaultValues)
   const [enabled, setEnabled] = useState(defaultEnabled)
+  const [kitMode, setKitMode] = useState(false)
 
   const handleChange = (field, value) => {
     setValues(prev => ({ ...prev, [field]: value }))
@@ -13,19 +14,23 @@ export function useCalculator() {
     setEnabled(prev => ({ ...prev, [key]: !prev[key] }))
   }
 
+  const toggleKitMode = () => setKitMode(prev => !prev)
+
   const reset = () => {
     setValues(defaultValues)
     setEnabled(defaultEnabled)
+    setKitMode(false)
   }
 
   const results = useMemo(() => {
     const safe = Object.fromEntries(
       Object.entries(values).map(([k, v]) => [k, parseFloat(v) || 0])
     )
-    const base = calculate(safe, enabled)
+    const base = calculate(safe, enabled, kitMode)
     const marketplace = calculateMarketplace(base.salePrice)
-    return { ...base, marketplace }
-  }, [values, enabled])
+    const kitQty = kitMode ? Math.max(1, Math.round(safe.kitQty) || 1) : 1
+    return { ...base, marketplace, kitMode, kitQty }
+  }, [values, enabled, kitMode])
 
-  return { values, handleChange, enabled, toggleEnabled, reset, results }
+  return { values, handleChange, enabled, toggleEnabled, kitMode, toggleKitMode, reset, results }
 }

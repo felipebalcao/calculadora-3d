@@ -37,14 +37,16 @@ const platforms = [
   },
 ]
 
-export function MarketplacePanel({ marketplace }) {
+export function MarketplacePanel({ marketplace, kitMode = false }) {
   return (
     <div className="border-t border-slate-100 pt-5 space-y-2.5">
       <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
-        Preço sugerido por plataforma
+        Preço sugerido por plataforma {kitMode && <span className="text-violet-400">(kit)</span>}
       </p>
       <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-        Valor a anunciar para receber seu preço desejado após as taxas.
+        {kitMode
+          ? 'Valor do kit a anunciar para receber seu preço desejado após as taxas.'
+          : 'Valor a anunciar para receber seu preço desejado após as taxas.'}
       </p>
       {platforms.map(({ key, name, badge, badgeColor, border, bg, nameColor, detail, icon }) => (
         <div

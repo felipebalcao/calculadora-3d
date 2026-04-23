@@ -22,6 +22,11 @@ const styles = {
     label: 'text-emerald-600',
     value: 'text-emerald-700 text-xl',
   },
+  kit: {
+    wrap: 'bg-violet-700 border-violet-600',
+    label: 'text-violet-200',
+    value: 'text-white text-xl',
+  },
 }
 
 export function ResultCard({ label, value, variant = 'default', icon, disabled = false }) {

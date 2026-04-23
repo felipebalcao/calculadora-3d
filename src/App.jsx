@@ -4,7 +4,7 @@ import { FormSection } from './components/FormSection'
 import { ResultPanel } from './components/ResultPanel'
 
 export default function App() {
-  const { values, handleChange, enabled, toggleEnabled, reset, results } = useCalculator()
+  const { values, handleChange, enabled, toggleEnabled, kitMode, toggleKitMode, reset, results } = useCalculator()
 
   const field   = (name) => ({ value: values[name], onChange: (v) => handleChange(name, v) })
   const section = (key)  => ({ enabled: enabled[key], onToggle: () => toggleEnabled(key) })
@@ -129,6 +129,18 @@ export default function App() {
                 hint="Ex: pós-processamento, frete, falhas"
                 {...field('otherCosts')}
               />
+            </FormSection>
+
+            <FormSection title="Vender como Kit" icon="🎁" enabled={kitMode} onToggle={toggleKitMode}>
+              <div className="sm:col-span-2">
+                <InputField
+                  label="Unidades por kit"
+                  unit="un"
+                  hint="Quantidade de peças que compõem o kit — a margem e as taxas de marketplace serão aplicadas sobre o custo total do kit"
+                  step="1"
+                  {...field('kitQty')}
+                />
+              </div>
             </FormSection>
 
             <FormSection title="Margem de Lucro" icon="📈">

@@ -11,6 +11,7 @@ export const defaultValues = {
   packagingCost: 2,
   otherCosts: 0,
   profitMargin: 30,
+  kitQty: 2,
 }
 
 export const defaultEnabled = {
@@ -22,7 +23,7 @@ export const defaultEnabled = {
   other:       true,
 }
 
-export function calculate(values, enabled = defaultEnabled) {
+export function calculate(values, enabled = defaultEnabled, kitMode = false) {
   const {
     filamentCost,
     pieceWeight,
@@ -36,21 +37,24 @@ export function calculate(values, enabled = defaultEnabled) {
     packagingCost,
     otherCosts,
     profitMargin,
+    kitQty,
   } = values
 
-  const filament    = enabled.filament    ? (pieceWeight / 1000) * filamentCost                                          : 0
-  const energy      = enabled.energy      ? (printerWatts / 1000) * printTime * energyCost                               : 0
+  const filament    = enabled.filament    ? (pieceWeight / 1000) * filamentCost        : 0
+  const energy      = enabled.energy      ? (printerWatts / 1000) * printTime * energyCost : 0
   const hourRate    = printerLifespan > 0 ? printerCost / printerLifespan : 0
-  const machinewear = enabled.machinewear ? hourRate * printTime                                                          : 0
-  const labor       = enabled.labor       ? laborTime * laborCost                                                         : 0
-  const packaging   = enabled.packaging   ? Number(packagingCost)                                                         : 0
-  const other       = enabled.other       ? Number(otherCosts)                                                            : 0
+  const machinewear = enabled.machinewear ? hourRate * printTime                        : 0
+  const labor       = enabled.labor       ? laborTime * laborCost                       : 0
+  const packaging   = enabled.packaging   ? Number(packagingCost)                       : 0
+  const other       = enabled.other       ? Number(otherCosts)                          : 0
 
-  const total     = filament + energy + machinewear + labor + packaging + other
-  const salePrice = total * (1 + profitMargin / 100)
-  const profit    = salePrice - total
+  const unitTotal = filament + energy + machinewear + labor + packaging + other
+  const qty       = kitMode ? Math.max(1, Math.round(kitQty) || 1) : 1
+  const kitTotal  = unitTotal * qty
+  const salePrice = kitTotal * (1 + profitMargin / 100)
+  const profit    = salePrice - kitTotal
 
-  return { filament, energy, machinewear, labor, packaging, other, total, salePrice, profit }
+  return { filament, energy, machinewear, labor, packaging, other, unitTotal, kitTotal, salePrice, profit }
 }
 
 // Calcula o preço que deve ser listado em cada plataforma para que,
