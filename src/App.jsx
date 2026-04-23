@@ -5,7 +5,6 @@ import { InputField } from './components/InputField'
 import { FormSection } from './components/FormSection'
 import { ProfilePicker } from './components/ProfilePicker'
 import { ResultPanel } from './components/ResultPanel'
-import { MakerWorldImport } from './components/MakerWorldImport'
 
 export default function App() {
   const { values, handleChange, enabled, toggleEnabled, kitMode, toggleKitMode, reset, results } = useCalculator()
@@ -14,11 +13,6 @@ export default function App() {
 
   const field   = (name) => ({ value: values[name], onChange: (v) => handleChange(name, v) })
   const section = (key)  => ({ enabled: enabled[key], onToggle: () => toggleEnabled(key) })
-
-  const handleMakerWorldImport = ({ weight, printTime }) => {
-    if (weight)    handleChange('pieceWeight', weight)
-    if (printTime) handleChange('printTime', printTime)
-  }
 
   const handleSaveEnergy = () => {
     saveEnergy(values.energyCost)
@@ -61,7 +55,6 @@ export default function App() {
 
           {/* LEFT — Formulário */}
           <div className="flex-1 min-w-0 space-y-2">
-            <MakerWorldImport onImport={handleMakerWorldImport} />
 
             <div className="grid grid-cols-2 gap-2">
               <FormSection title="Material & Filamento" icon="🧵" cols={1} {...section('filament')}>
