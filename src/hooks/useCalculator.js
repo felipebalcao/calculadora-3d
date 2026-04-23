@@ -2,7 +2,10 @@ import { useState, useMemo } from 'react'
 import { defaultValues, defaultEnabled, calculate, calculateMarketplace } from '../utils/calculations'
 
 export function useCalculator() {
-  const [values, setValues]   = useState(defaultValues)
+  const [values, setValues]   = useState(() => {
+    const savedEnergy = parseFloat(localStorage.getItem('calcprint_energy'))
+    return { ...defaultValues, ...(savedEnergy ? { energyCost: savedEnergy } : {}) }
+  })
   const [enabled, setEnabled] = useState(defaultEnabled)
   const [kitMode, setKitMode] = useState(false)
 

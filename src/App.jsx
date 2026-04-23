@@ -1,13 +1,24 @@
+import { useState } from 'react'
 import { useCalculator } from './hooks/useCalculator'
+import { useProfiles } from './hooks/useProfiles'
 import { InputField } from './components/InputField'
 import { FormSection } from './components/FormSection'
+import { ProfilePicker } from './components/ProfilePicker'
 import { ResultPanel } from './components/ResultPanel'
 
 export default function App() {
   const { values, handleChange, enabled, toggleEnabled, kitMode, toggleKitMode, reset, results } = useCalculator()
+  const { filaments, saveFilament, deleteFilament, printers, savePrinter, deletePrinter, saveEnergy } = useProfiles()
+  const [energySaved, setEnergySaved] = useState(false)
 
   const field   = (name) => ({ value: values[name], onChange: (v) => handleChange(name, v) })
   const section = (key)  => ({ enabled: enabled[key], onToggle: () => toggleEnabled(key) })
+
+  const handleSaveEnergy = () => {
+    saveEnergy(values.energyCost)
+    setEnergySaved(true)
+    setTimeout(() => setEnergySaved(false), 2000)
+  }
 
   return (
     <div className="min-h-screen bg-zinc-950 font-sans">
@@ -47,21 +58,62 @@ export default function App() {
 
             <div className="grid grid-cols-2 gap-2">
               <FormSection title="Material & Filamento" icon="🧵" cols={1} {...section('filament')}>
+                <ProfilePicker
+                  placeholder="Filamento salvo..."
+                  profiles={filaments.map(f => ({ ...f, label: `${f.name} · ${f.materialType} · R$${f.costPerKg}/kg` }))}
+                  onSelect={(f) => handleChange('filamentCost', f.costPerKg)}
+                  onSave={(form) => saveFilament({ ...form, costPerKg: values.filamentCost })}
+                  onDelete={deleteFilament}
+                  saveFields={[
+                    { key: 'name',         placeholder: 'Nome (ex: Bambu PLA)' },
+                    { key: 'materialType', placeholder: 'Tipo (PLA, ABS…)'     },
+                  ]}
+                />
                 <InputField label="Rolo de filamento" unit="R$/kg" {...field('filamentCost')} />
                 <InputField label="Peso da peça"      unit="g"     {...field('pieceWeight')} />
               </FormSection>
+
               <FormSection title="Energia Elétrica" icon="⚡" cols={1} {...section('energy')}>
-                <InputField label="Potência" unit="W"      {...field('printerWatts')} />
-                <InputField label="Impressão" unit="h"    step="0.5" {...field('printTime')} />
-                <InputField label="Tarifa"   unit="R$/kWh" {...field('energyCost')} />
+                <InputField label="Potência"  unit="W"      {...field('printerWatts')} />
+                <InputField label="Impressão" unit="h"      step="0.5" {...field('printTime')} />
+                <div>
+                  <InputField label="Tarifa" unit="R$/kWh" {...field('energyCost')} />
+                  <button
+                    onClick={handleSaveEnergy}
+                    className={`mt-1.5 w-full py-1 text-xs rounded-lg border transition-colors
+                      ${energySaved
+                        ? 'border-green-500/40 bg-green-500/10 text-green-400'
+                        : 'border-zinc-700 bg-zinc-800 text-zinc-400 hover:text-orange-400 hover:border-orange-500/40 hover:bg-orange-500/5'}`}
+                  >
+                    {energySaved ? '✓ Tarifa salva' : '💾 Salvar tarifa'}
+                  </button>
+                </div>
               </FormSection>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <FormSection title="Desgaste da Máquina" icon="⚙️" cols={1} {...section('machinewear')}>
+                <ProfilePicker
+                  placeholder="Impressora salva..."
+                  profiles={printers.map(p => ({ ...p, label: `${p.name} · ${p.watts}W · ${p.lifespan}h` }))}
+                  onSelect={(p) => {
+                    handleChange('printerCost',     p.cost)
+                    handleChange('printerLifespan', p.lifespan)
+                    handleChange('printerWatts',    p.watts)
+                  }}
+                  onSave={(form) => savePrinter({
+                    ...form,
+                    cost:     values.printerCost,
+                    lifespan: values.printerLifespan,
+                    watts:    values.printerWatts,
+                  })}
+                  onDelete={deletePrinter}
+                  saveFields={[{ key: 'name', placeholder: 'Nome da impressora' }]}
+                />
                 <InputField label="Custo impressora" unit="R$" {...field('printerCost')} />
                 <InputField label="Vida útil"        unit="h"  step="100" {...field('printerLifespan')} />
               </FormSection>
+
               <FormSection title="Mão de Obra" icon="🧑‍🔧" cols={1} {...section('labor')}>
                 <InputField label="Tempo"      unit="h"    step="0.25" {...field('laborTime')} />
                 <InputField label="Valor/hora" unit="R$/h"             {...field('laborCost')} />
