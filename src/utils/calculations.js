@@ -51,20 +51,23 @@ export function calculate(values, enabled = defaultEnabled, kitMode = false) {
   const unitTotal = filament + energy + machinewear + labor + packaging + other
   const qty       = kitMode ? Math.max(1, Math.round(kitQty) || 1) : 1
   const kitTotal  = unitTotal * qty
-  const salePrice = kitTotal * (1 + profitMargin / 100)
+  // Margem sobre o preço de venda: preço = custo / (1 - margem)
+  const m         = Math.min(profitMargin / 100, 0.99)
+  const salePrice = m > 0 ? kitTotal / (1 - m) : kitTotal
   const profit    = salePrice - kitTotal
 
   return { filament, energy, machinewear, labor, packaging, other, unitTotal, kitTotal, salePrice, profit }
 }
 
-// Calcula o preço que deve ser listado em cada plataforma para que,
-// após as taxas, o vendedor receba exatamente o salePrice desejado.
-export function calculateMarketplace(salePrice) {
-  if (!salePrice || salePrice <= 0) return { mlClassico: 0, mlPremium: 0, shopee: 0 }
-
+// Preço a listar na plataforma para que, após as taxas,
+// o vendedor ainda tenha a margem desejada sobre o valor listado.
+// listed = (custo + taxa_fixa) / (1 - taxa_% - margem%)
+export function calculateMarketplace(cost, margin) {
+  if (!cost || cost <= 0) return { mlClassico: 0, mlPremium: 0, shopee: 0 }
+  const m = Math.min((margin || 0) / 100, 0.99)
   return {
-    mlClassico: (salePrice + 6) / (1 - 0.11),  // 11% + R$6 fixo
-    mlPremium:  (salePrice + 6) / (1 - 0.16),  // 16% + R$6 fixo
-    shopee:     (salePrice + 4) / (1 - 0.20),   // 14% taxa + 6% frete grátis + R$4 fixo
+    mlClassico: (cost + 6) / (1 - 0.11 - m),  // 11% + R$6 fixo
+    mlPremium:  (cost + 6) / (1 - 0.16 - m),  // 16% + R$6 fixo
+    shopee:     (cost + 4) / (1 - 0.20 - m),  // 14% + 6% frete grátis + R$4 fixo
   }
 }
