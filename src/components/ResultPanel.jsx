@@ -5,12 +5,12 @@ export function ResultPanel({ results, enabled = {} }) {
   const { kitMode, kitQty } = results
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div>
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
-          Detalhamento {kitMode && <span className="text-violet-400">(por unidade)</span>}
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+          Detalhamento {kitMode && <span className="text-violet-400">(unitário)</span>}
         </p>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-1.5">
           <ResultCard label="Filamento"   value={results.filament}    icon="🧵" disabled={!enabled.filament} />
           <ResultCard label="Energia"     value={results.energy}      icon="⚡" disabled={!enabled.energy} />
           <ResultCard label="Desgaste"    value={results.machinewear} icon="⚙️" disabled={!enabled.machinewear} />
@@ -20,8 +20,8 @@ export function ResultPanel({ results, enabled = {} }) {
         </div>
       </div>
 
-      <div className="border-t border-slate-100 pt-5 space-y-2.5">
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
+      <div className="border-t border-slate-100 pt-3 space-y-1.5">
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
           Resumo Final
         </p>
         <ResultCard label="Custo Unitário de Produção" value={results.unitTotal} variant="total"  icon="🔢" />
@@ -47,7 +47,9 @@ export function ResultPanel({ results, enabled = {} }) {
         />
       </div>
 
-      <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} />
+      <div className="border-t border-slate-100 pt-3">
+        <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} />
+      </div>
     </div>
   )
 }

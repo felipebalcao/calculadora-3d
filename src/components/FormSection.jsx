@@ -19,18 +19,18 @@ export function FormSection({ title, icon, children, cols = 2, enabled = true, o
   const disabled   = toggleable && !enabled
 
   return (
-    <div className={`rounded-2xl border shadow-sm overflow-hidden transition-opacity duration-200
+    <div className={`rounded-xl border shadow-sm overflow-hidden transition-opacity duration-200
       ${disabled ? 'border-slate-100 opacity-50' : 'border-slate-100 bg-white'}`}
     >
-      <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2.5 bg-slate-50/50">
-        <span className="text-base">{icon}</span>
-        <h3 className="font-semibold text-slate-700 text-sm tracking-tight flex-1">{title}</h3>
+      <div className="px-4 py-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
+        <span className="text-sm">{icon}</span>
+        <h3 className="font-semibold text-slate-600 text-xs tracking-tight flex-1">{title}</h3>
         {toggleable && <Toggle enabled={enabled} onToggle={onToggle} />}
       </div>
 
       <div
-        className={`px-5 py-5 grid gap-4 transition-all duration-200
-          ${cols === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}
+        className={`px-4 py-3 grid gap-3 transition-all duration-200
+          ${cols === 1 ? 'grid-cols-1' : cols === 3 ? 'grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}
           ${disabled ? 'pointer-events-none select-none' : ''}`}
       >
         {children}

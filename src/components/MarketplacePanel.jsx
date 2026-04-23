@@ -39,33 +39,23 @@ const platforms = [
 
 export function MarketplacePanel({ marketplace, kitMode = false }) {
   return (
-    <div className="border-t border-slate-100 pt-5 space-y-2.5">
-      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
-        Preço sugerido por plataforma {kitMode && <span className="text-violet-400">(kit)</span>}
-      </p>
-      <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-        {kitMode
-          ? 'Valor do kit a anunciar para receber seu preço desejado após as taxas.'
-          : 'Valor a anunciar para receber seu preço desejado após as taxas.'}
+    <div className="space-y-1.5">
+      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+        Preço por plataforma {kitMode && <span className="text-violet-400">(kit)</span>}
       </p>
       {platforms.map(({ key, name, badge, badgeColor, border, bg, nameColor, detail, icon }) => (
-        <div
-          key={key}
-          className={`rounded-xl border ${border} ${bg} p-4`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm">{icon}</span>
+        <div key={key} className={`rounded-lg border ${border} ${bg} px-3 py-2 flex items-center justify-between`}>
+          <div>
+            <div className="flex items-center gap-1 mb-0.5">
+              <span className="text-xs">{icon}</span>
               <span className={`text-xs font-bold ${nameColor}`}>{name}</span>
-              <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${badgeColor}`}>
-                {badge}
-              </span>
+              <span className={`text-[10px] font-semibold px-1 py-0.5 rounded-full ${badgeColor}`}>{badge}</span>
             </div>
+            <p className="text-[10px] text-slate-400">{detail}</p>
           </div>
-          <p className={`text-xl font-bold tabular-nums ${nameColor}`}>
+          <p className={`text-base font-bold tabular-nums ${nameColor}`}>
             {fmt(marketplace[key])}
           </p>
-          <p className="text-xs text-slate-400 mt-1">{detail}</p>
         </div>
       ))}
     </div>
