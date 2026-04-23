@@ -45,26 +45,28 @@ export default function App() {
           {/* LEFT — Formulário */}
           <div className="flex-1 min-w-0 space-y-2">
 
-            <FormSection title="Material & Filamento" icon="🧵" {...section('filament')}>
-              <InputField label="Rolo de filamento" unit="R$/kg" {...field('filamentCost')} />
-              <InputField label="Peso da peça"       unit="g"     {...field('pieceWeight')} />
-            </FormSection>
+            <div className="grid grid-cols-2 gap-2">
+              <FormSection title="Material & Filamento" icon="🧵" cols={1} {...section('filament')}>
+                <InputField label="Rolo de filamento" unit="R$/kg" {...field('filamentCost')} />
+                <InputField label="Peso da peça"      unit="g"     {...field('pieceWeight')} />
+              </FormSection>
+              <FormSection title="Energia Elétrica" icon="⚡" cols={1} {...section('energy')}>
+                <InputField label="Potência" unit="W"      {...field('printerWatts')} />
+                <InputField label="Impressão" unit="h"    step="0.5" {...field('printTime')} />
+                <InputField label="Tarifa"   unit="R$/kWh" {...field('energyCost')} />
+              </FormSection>
+            </div>
 
-            <FormSection title="Energia Elétrica" icon="⚡" cols={3} {...section('energy')}>
-              <InputField label="Potência"    unit="W"      {...field('printerWatts')} />
-              <InputField label="Impressão"   unit="h"  step="0.5" {...field('printTime')} />
-              <InputField label="Tarifa"      unit="R$/kWh" {...field('energyCost')} />
-            </FormSection>
-
-            <FormSection title="Desgaste da Máquina" icon="⚙️" {...section('machinewear')}>
-              <InputField label="Custo da impressora" unit="R$" {...field('printerCost')} />
-              <InputField label="Vida útil"           unit="h"  step="100" {...field('printerLifespan')} />
-            </FormSection>
-
-            <FormSection title="Mão de Obra" icon="🧑‍🔧" {...section('labor')}>
-              <InputField label="Tempo"      unit="h"    step="0.25" {...field('laborTime')} />
-              <InputField label="Valor/hora" unit="R$/h"             {...field('laborCost')} />
-            </FormSection>
+            <div className="grid grid-cols-2 gap-2">
+              <FormSection title="Desgaste da Máquina" icon="⚙️" cols={1} {...section('machinewear')}>
+                <InputField label="Custo impressora" unit="R$" {...field('printerCost')} />
+                <InputField label="Vida útil"        unit="h"  step="100" {...field('printerLifespan')} />
+              </FormSection>
+              <FormSection title="Mão de Obra" icon="🧑‍🔧" cols={1} {...section('labor')}>
+                <InputField label="Tempo"      unit="h"    step="0.25" {...field('laborTime')} />
+                <InputField label="Valor/hora" unit="R$/h"             {...field('laborCost')} />
+              </FormSection>
+            </div>
 
             <div className="grid grid-cols-2 gap-2">
               <FormSection title="Embalagem" icon="📦" cols={1} {...section('packaging')}>
@@ -75,13 +77,14 @@ export default function App() {
               </FormSection>
             </div>
 
-            <FormSection title="Vender como Kit" icon="🎁" enabled={kitMode} onToggle={toggleKitMode} cols={1}>
-              <InputField label="Unidades por kit" unit="un" step="1" {...field('kitQty')} />
-            </FormSection>
-
-            <FormSection title="Margem de Lucro" icon="📈" cols={1}>
-              <InputField label="Margem de lucro" unit="%" step="1" {...field('profitMargin')} />
-            </FormSection>
+            <div className="grid grid-cols-2 gap-2">
+              <FormSection title="Vender como Kit" icon="🎁" cols={1} enabled={kitMode} onToggle={toggleKitMode}>
+                <InputField label="Unidades por kit" unit="un" step="1" {...field('kitQty')} />
+              </FormSection>
+              <FormSection title="Margem de Lucro" icon="📈" cols={1}>
+                <InputField label="Margem de lucro" unit="%" step="1" {...field('profitMargin')} />
+              </FormSection>
+            </div>
 
           </div>
 
