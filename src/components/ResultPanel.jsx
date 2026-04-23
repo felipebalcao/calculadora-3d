@@ -1,7 +1,8 @@
 import { ResultCard } from './ResultCard'
 import { MarketplacePanel } from './MarketplacePanel'
+import { SaveProduct } from './SaveProduct'
 
-export function ResultPanel({ results, enabled = {} }) {
+export function ResultPanel({ results, enabled = {}, onSave }) {
   const { kitMode, kitQty } = results
 
   return (
@@ -50,6 +51,8 @@ export function ResultPanel({ results, enabled = {} }) {
       <div className="border-t border-zinc-800 pt-3">
         <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} margin={results.profitMargin} />
       </div>
+
+      <SaveProduct onSave={onSave} />
     </div>
   )
 }

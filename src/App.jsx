@@ -1,15 +1,36 @@
 import { useState } from 'react'
 import { useCalculator } from './hooks/useCalculator'
 import { useProfiles } from './hooks/useProfiles'
+import { useProducts } from './hooks/useProducts'
 import { InputField } from './components/InputField'
 import { FormSection } from './components/FormSection'
 import { ProfilePicker } from './components/ProfilePicker'
 import { ResultPanel } from './components/ResultPanel'
+import { ProductsDrawer } from './components/ProductsDrawer'
 
 export default function App() {
   const { values, handleChange, enabled, toggleEnabled, kitMode, toggleKitMode, reset, results } = useCalculator()
   const { filaments, saveFilament, deleteFilament, printers, savePrinter, deletePrinter, saveEnergy } = useProfiles()
-  const [energySaved, setEnergySaved] = useState(false)
+  const { products, loading, fetchProducts, saveProduct, deleteProduct } = useProducts()
+  const [energySaved,  setEnergySaved]  = useState(false)
+  const [drawerOpen,   setDrawerOpen]   = useState(false)
+
+  const handleSaveProduct = (name) => saveProduct(name, values, results)
+
+  const handleLoadProduct = (p) => {
+    handleChange('filamentCost',    p.filament_cost)
+    handleChange('pieceWeight',     p.piece_weight)
+    handleChange('printerWatts',    p.printer_watts)
+    handleChange('printTime',       p.print_time)
+    handleChange('energyCost',      p.energy_cost)
+    handleChange('printerCost',     p.printer_cost)
+    handleChange('printerLifespan', p.printer_lifespan)
+    handleChange('laborTime',       p.labor_time)
+    handleChange('laborCost',       p.labor_cost)
+    handleChange('packagingCost',   p.packaging_cost)
+    handleChange('otherCosts',      p.other_costs)
+    handleChange('profitMargin',    p.profit_margin)
+  }
 
   const field   = (name) => ({ value: values[name], onChange: (v) => handleChange(name, v) })
   const section = (key)  => ({ enabled: enabled[key], onToggle: () => toggleEnabled(key) })
@@ -35,6 +56,14 @@ export default function App() {
               <p className="text-xs text-zinc-500">Calculadora de custo de impressão 3D</p>
             </div>
           </div>
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-400
+              bg-zinc-800 hover:bg-zinc-700 rounded-lg transition-colors duration-150 mr-1.5"
+          >
+            <span>📋</span>
+            Produtos
+          </button>
           <button
             onClick={reset}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-400
@@ -150,12 +179,22 @@ export default function App() {
                   Tempo real
                 </span>
               </div>
-              <ResultPanel results={results} enabled={enabled} />
+              <ResultPanel results={results} enabled={enabled} onSave={handleSaveProduct} />
             </div>
           </div>
 
         </div>
       </main>
+
+      <ProductsDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        products={products}
+        loading={loading}
+        onOpen={fetchProducts}
+        onLoad={handleLoadProduct}
+        onDelete={deleteProduct}
+      />
 
       {/* Footer */}
       <footer className="mt-8 py-4 border-t border-zinc-800">
