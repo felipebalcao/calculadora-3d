@@ -49,7 +49,7 @@ export function ResultPanel({ results, enabled = {}, onSave }) {
       </div>
 
       <div className="border-t border-zinc-800 pt-3">
-        <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} margin={results.profitMargin} />
+        <MarketplacePanel marketplace={results.marketplace} kitMode={kitMode} profit={results.profit} />
       </div>
 
       <SaveProduct onSave={onSave} />

@@ -37,7 +37,7 @@ const platforms = [
   },
 ]
 
-export function MarketplacePanel({ marketplace, kitMode = false, margin = 0 }) {
+export function MarketplacePanel({ marketplace, kitMode = false, profit = 0 }) {
   return (
     <div className="space-y-1.5">
       <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">
@@ -45,7 +45,6 @@ export function MarketplacePanel({ marketplace, kitMode = false, margin = 0 }) {
       </p>
       {platforms.map(({ key, name, badge, badgeColor, border, bg, nameColor, detail, icon }) => {
         const listed = marketplace[key] || 0
-        const profit = listed * (margin / 100)
         return (
           <div key={key} className={`rounded-lg border ${border} ${bg} px-3 py-2`}>
             <div className="flex items-center justify-between">
